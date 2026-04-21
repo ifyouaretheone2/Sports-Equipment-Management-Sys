@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { equipmentApi } from './api'
-import type { CreateEquipmentRequest, EquipmentCategory, EquipmentItem, UpdateEquipmentRequest } from './types'
+import type {
+  BorrowRequest,
+  CreateEquipmentRequest,
+  EquipmentCategory,
+  EquipmentItem,
+  EquipmentStatus,
+  UpdateEquipmentRequest,
+} from './types'
 
 const CATEGORY_OPTIONS: { value: EquipmentCategory; label: string }[] = [
   { value: 'BALL', label: '球类' },
@@ -11,12 +18,36 @@ const CATEGORY_OPTIONS: { value: EquipmentCategory; label: string }[] = [
   { value: 'OTHER', label: '其它' },
 ]
 
-const STATUS_OPTIONS = [
+const STATUS_OPTIONS: { value: EquipmentStatus; label: string }[] = [
   { value: 'AVAILABLE', label: '可用' },
   { value: 'BORROWED', label: '借出' },
   { value: 'MAINTENANCE', label: '维修' },
   { value: 'LOST', label: '丢失' },
 ]
+
+function getStatusLabel(status?: EquipmentStatus | null): string {
+  if (!status) return '-'
+  const opt = STATUS_OPTIONS.find((o) => o.value === status)
+  return opt?.label ?? status
+}
+
+function formatDateTime(iso?: string | null): string {
+  if (!iso) return '-'
+  const d = new Date(iso)
+  return d.toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+function getDefaultDueDate(): string {
+  const d = new Date()
+  d.setDate(d.getDate() + 7)
+  return d.toISOString().slice(0, 16)
+}
 
 const query = reactive({
   q: '',
@@ -131,7 +162,6 @@ async function submit() {
         ...form,
         name: form.name.trim(),
         location: form.location?.trim() || null,
-        status: form.status?.trim() || null,
       })
     } else {
       const id = editingId.value
@@ -141,7 +171,7 @@ async function submit() {
         category: form.category,
         quantity: form.quantity,
         location: form.location?.trim() || null,
-        status: form.status?.trim() || null,
+        status: form.status,
       }
       await equipmentApi.update(id, body)
     }
@@ -158,6 +188,66 @@ async function removeRow(row: EquipmentItem) {
   if (!confirm(`确定删除：${row.name}？`)) return
   try {
     await equipmentApi.remove(row.id)
+    void load()
+  } catch (e: any) {
+    alert(e?.message ?? String(e))
+  }
+}
+
+const borrowDialogOpen = ref(false)
+const borrowingRow = ref<EquipmentItem | null>(null)
+const borrowForm = reactive<BorrowRequest>({
+  borrower: '',
+  dueAt: getDefaultDueDate(),
+})
+const borrowError = ref<string | null>(null)
+const borrowing = ref(false)
+
+function openBorrow(row: EquipmentItem) {
+  borrowingRow.value = row
+  borrowForm.borrower = ''
+  borrowForm.dueAt = getDefaultDueDate()
+  borrowError.value = null
+  borrowDialogOpen.value = true
+}
+
+function closeBorrowDialog() {
+  borrowDialogOpen.value = false
+  borrowingRow.value = null
+}
+
+function validateBorrowForm() {
+  if (!borrowForm.borrower.trim()) return '请输入借用人'
+  if (!borrowForm.dueAt) return '请选择归还日期'
+  const dueDate = new Date(borrowForm.dueAt)
+  if (dueDate <= new Date()) return '归还日期必须在未来'
+  return null
+}
+
+async function submitBorrow() {
+  borrowError.value = validateBorrowForm()
+  if (borrowError.value) return
+  if (!borrowingRow.value) return
+
+  borrowing.value = true
+  try {
+    await equipmentApi.borrow(borrowingRow.value.id, {
+      borrower: borrowForm.borrower.trim(),
+      dueAt: new Date(borrowForm.dueAt).toISOString(),
+    })
+    closeBorrowDialog()
+    void load()
+  } catch (e: any) {
+    borrowError.value = e?.message ?? String(e)
+  } finally {
+    borrowing.value = false
+  }
+}
+
+async function returnItem(row: EquipmentItem) {
+  if (!confirm(`确定归还：${row.name}？`)) return
+  try {
+    await equipmentApi.return(row.id)
     void load()
   } catch (e: any) {
     alert(e?.message ?? String(e))
@@ -181,7 +271,7 @@ async function removeRow(row: EquipmentItem) {
       <div class="filters">
         <div class="field">
           <label>关键字</label>
-          <input v-model="query.q" placeholder="名称 / 位置 / 状态" @keyup.enter="applyFilter" />
+          <input v-model="query.q" placeholder="名称 / 位置 / 状态 / 借用人" @keyup.enter="applyFilter" />
         </div>
         <div class="field">
           <label>分类</label>
@@ -210,17 +300,20 @@ async function removeRow(row: EquipmentItem) {
               <th class="col-qty">数量</th>
               <th>存放位置</th>
               <th class="col-status">状态</th>
+              <th class="col-borrower">借用人</th>
+              <th class="col-date">借用时间</th>
+              <th class="col-date">应归还时间</th>
               <th class="col-actions">操作</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td colspan="7" class="muted">加载中...</td>
+              <td colspan="10" class="muted">加载中...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td colspan="7" class="muted">暂无数据</td>
+              <td colspan="10" class="muted">暂无数据</td>
             </tr>
-            <tr v-for="r in rows" :key="r.id">
+            <tr v-for="r in rows" :key="r.id" :class="{ 'row-overdue': r.dueAt && new Date(r.dueAt) < new Date() }">
               <td class="mono">{{ r.id }}</td>
               <td>{{ r.name }}</td>
               <td>
@@ -228,8 +321,31 @@ async function removeRow(row: EquipmentItem) {
               </td>
               <td class="mono">{{ r.quantity }}</td>
               <td>{{ r.location || '-' }}</td>
-              <td>{{ r.status || '-' }}</td>
+              <td>
+                <span :class="['status-badge', 'status-' + (r.status || 'AVAILABLE').toLowerCase()]">
+                  {{ getStatusLabel(r.status) }}
+                </span>
+              </td>
+              <td>{{ r.borrower || '-' }}</td>
+              <td>{{ formatDateTime(r.borrowedAt) }}</td>
+              <td>{{ formatDateTime(r.dueAt) }}</td>
               <td class="row-actions">
+                <button
+                  v-if="r.status === 'AVAILABLE'"
+                  class="btn small"
+                  style="background: rgba(80, 200, 120, 0.2); border-color: rgba(80, 200, 120, 0.4)"
+                  @click="openBorrow(r)"
+                >
+                  借用
+                </button>
+                <button
+                  v-if="r.status === 'BORROWED'"
+                  class="btn small"
+                  style="background: rgba(255, 180, 80, 0.2); border-color: rgba(255, 180, 80, 0.4)"
+                  @click="returnItem(r)"
+                >
+                  归还
+                </button>
                 <button class="btn small" @click="openEdit(r)">编辑</button>
                 <button class="btn small danger" @click="removeRow(r)">删除</button>
               </td>
@@ -300,12 +416,47 @@ async function removeRow(row: EquipmentItem) {
         </div>
       </div>
     </div>
+
+    <div v-if="borrowDialogOpen" class="modal-mask" @click.self="closeBorrowDialog">
+      <div class="modal" style="max-width: 480px">
+        <div class="modal-head">
+          <div class="modal-title">借用器材</div>
+          <button class="icon-btn" @click="closeBorrowDialog">×</button>
+        </div>
+        <div class="modal-body">
+          <div v-if="borrowError" class="alert error">{{ borrowError }}</div>
+
+          <div class="field" style="margin-bottom: 16px">
+            <label>器材</label>
+            <div class="muted" style="padding: 8px 0; font-size: 14px">
+              {{ borrowingRow?.name }} (#{{ borrowingRow?.id }})
+            </div>
+          </div>
+
+          <div class="field">
+            <label>借用人</label>
+            <input v-model="borrowForm.borrower" placeholder="请输入借用人姓名" />
+          </div>
+
+          <div class="field">
+            <label>应归还日期</label>
+            <input v-model="borrowForm.dueAt" type="datetime-local" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn ghost" :disabled="borrowing" @click="closeBorrowDialog">取消</button>
+          <button class="btn primary" :disabled="borrowing" @click="submitBorrow">
+            {{ borrowing ? '处理中...' : '确认借用' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .page {
-  max-width: 1100px;
+  max-width: 1300px;
   margin: 28px auto;
   padding: 0 16px;
 }
@@ -368,6 +519,7 @@ select {
   background: rgba(0, 0, 0, 0.25);
   color: rgba(255, 255, 255, 0.92);
   outline: none;
+  box-sizing: border-box;
 }
 
 input:focus,
@@ -428,7 +580,7 @@ select:focus {
 .table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 880px;
+  min-width: 1100px;
 }
 
 .table th,
@@ -466,16 +618,61 @@ select:focus {
 }
 
 .col-status {
+  width: 100px;
+}
+
+.col-borrower {
   width: 110px;
 }
 
-.col-actions {
+.col-date {
   width: 150px;
+}
+
+.col-actions {
+  width: 280px;
 }
 
 .row-actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-available {
+  background: rgba(80, 200, 120, 0.2);
+  color: rgba(120, 255, 180, 0.9);
+}
+
+.status-borrowed {
+  background: rgba(255, 180, 80, 0.2);
+  color: rgba(255, 200, 120, 0.9);
+}
+
+.status-maintenance {
+  background: rgba(100, 140, 255, 0.2);
+  color: rgba(140, 180, 255, 0.9);
+}
+
+.status-lost {
+  background: rgba(255, 100, 100, 0.2);
+  color: rgba(255, 140, 140, 0.9);
+}
+
+.row-overdue {
+  background: rgba(255, 100, 100, 0.05);
+}
+
+.row-overdue td {
+  color: rgba(255, 180, 180, 0.9);
 }
 
 .pager {
@@ -514,6 +711,7 @@ select:focus {
   align-items: center;
   justify-content: center;
   padding: 18px;
+  z-index: 1000;
 }
 
 .modal {

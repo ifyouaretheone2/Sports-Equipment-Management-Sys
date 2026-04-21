@@ -1,8 +1,10 @@
 import type {
+  BorrowRequest,
   CreateEquipmentRequest,
   EquipmentCategory,
   EquipmentItem,
   PageResponse,
+  ReturnRequest,
   UpdateEquipmentRequest,
 } from './types'
 
@@ -52,5 +54,16 @@ export const equipmentApi = {
   remove(id: number) {
     return http<void>(`/api/equipment/${id}`, { method: 'DELETE' })
   },
+  borrow(id: number, body: BorrowRequest) {
+    return http<EquipmentItem>(`/api/equipment/${id}/borrow`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
+  },
+  return(id: number, body?: ReturnRequest) {
+    return http<EquipmentItem>(`/api/equipment/${id}/return`, {
+      method: 'POST',
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  },
 }
-

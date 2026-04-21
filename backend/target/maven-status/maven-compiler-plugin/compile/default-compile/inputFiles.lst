@@ -4,8 +4,11 @@ D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\web\dto\UpdateEquipmentReque
 D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\web\EquipmentController.java
 D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\EquipmentApplication.java
 D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\service\NotFoundException.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\web\dto\BorrowRequest.java
 D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\service\EquipmentStore.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\model\EquipmentStatus.java
 D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\web\CorsConfig.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\web\dto\ReturnRequest.java
 D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\web\dto\PageResponse.java
 D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\service\EquipmentStoreProperties.java
 D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\service\EquipmentStorePersistence.java
