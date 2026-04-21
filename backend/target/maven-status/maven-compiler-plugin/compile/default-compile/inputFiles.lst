@@ -1,0 +1,13 @@
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\model\EquipmentItem.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\web\dto\CreateEquipmentRequest.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\web\dto\UpdateEquipmentRequest.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\web\EquipmentController.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\EquipmentApplication.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\service\NotFoundException.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\service\EquipmentStore.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\web\CorsConfig.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\web\dto\PageResponse.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\service\EquipmentStoreProperties.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\service\EquipmentStorePersistence.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\web\GlobalExceptionHandler.java
+D:\wuhu\P1\backend\src\main\java\com\wuhu\equipment\model\EquipmentCategory.java

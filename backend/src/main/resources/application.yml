@@ -1,0 +1,13 @@
+server:
+  port: 8080
+
+app:
+  storage:
+    # 不使用数据库：默认只存内存；想重启保留数据可设置 true
+    enableFilePersistence: false
+    filePath: ./data/equipment.json
+
+spring:
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
