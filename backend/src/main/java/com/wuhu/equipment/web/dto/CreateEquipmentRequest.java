@@ -1,6 +1,7 @@
 package com.wuhu.equipment.web.dto;
 
 import com.wuhu.equipment.model.EquipmentCategory;
+import com.wuhu.equipment.model.EquipmentStatus;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,8 +22,7 @@ public class CreateEquipmentRequest {
   @Size(max = 80)
   private String location;
 
-  @Size(max = 40)
-  private String status;
+  private EquipmentStatus status;
 
   public String getName() {
     return name;
@@ -56,12 +56,11 @@ public class CreateEquipmentRequest {
     this.location = location;
   }
 
-  public String getStatus() {
+  public EquipmentStatus getStatus() {
     return status;
   }
 
-  public void setStatus(String status) {
+  public void setStatus(EquipmentStatus status) {
     this.status = status;
   }
 }
-

@@ -3,8 +3,10 @@ package com.wuhu.equipment.web;
 import com.wuhu.equipment.model.EquipmentCategory;
 import com.wuhu.equipment.model.EquipmentItem;
 import com.wuhu.equipment.service.EquipmentStore;
+import com.wuhu.equipment.web.dto.BorrowRequest;
 import com.wuhu.equipment.web.dto.CreateEquipmentRequest;
 import com.wuhu.equipment.web.dto.PageResponse;
+import com.wuhu.equipment.web.dto.ReturnRequest;
 import com.wuhu.equipment.web.dto.UpdateEquipmentRequest;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -59,9 +61,19 @@ public class EquipmentController {
     return store.update(id, req);
   }
 
+  @PostMapping("/{id}/borrow")
+  public EquipmentItem borrow(@PathVariable long id, @Valid @RequestBody BorrowRequest req) {
+    return store.borrow(id, req);
+  }
+
+  @PostMapping("/{id}/return")
+  public EquipmentItem returnItem(@PathVariable long id, @RequestBody(required = false) ReturnRequest req) {
+    if (req == null) req = new ReturnRequest();
+    return store.returnItem(id, req);
+  }
+
   @DeleteMapping("/{id}")
   public void delete(@PathVariable long id) {
     store.delete(id);
   }
 }
-

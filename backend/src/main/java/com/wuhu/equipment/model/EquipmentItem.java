@@ -8,7 +8,10 @@ public class EquipmentItem {
   private EquipmentCategory category;
   private Integer quantity;
   private String location;
-  private String status;
+  private EquipmentStatus status;
+  private String borrower;
+  private Instant borrowedAt;
+  private Instant dueAt;
   private Instant createdAt;
   private Instant updatedAt;
 
@@ -52,12 +55,36 @@ public class EquipmentItem {
     this.location = location;
   }
 
-  public String getStatus() {
+  public EquipmentStatus getStatus() {
     return status;
   }
 
-  public void setStatus(String status) {
+  public void setStatus(EquipmentStatus status) {
     this.status = status;
+  }
+
+  public String getBorrower() {
+    return borrower;
+  }
+
+  public void setBorrower(String borrower) {
+    this.borrower = borrower;
+  }
+
+  public Instant getBorrowedAt() {
+    return borrowedAt;
+  }
+
+  public void setBorrowedAt(Instant borrowedAt) {
+    this.borrowedAt = borrowedAt;
+  }
+
+  public Instant getDueAt() {
+    return dueAt;
+  }
+
+  public void setDueAt(Instant dueAt) {
+    this.dueAt = dueAt;
   }
 
   public Instant getCreatedAt() {
@@ -76,4 +103,3 @@ public class EquipmentItem {
     this.updatedAt = updatedAt;
   }
 }
-
