@@ -7,7 +7,13 @@
 
 - `backend/`：Spring Boot 后端
 - `frontend/`：Vue3 前端
-
+- `backend/`：Spring Boot 后端
+- `frontend/`：Vue3 前端- `backend/`：Spring Boot 后端
+- `frontend/`：Vue3 前端- `backend/`：Spring Boot 后端
+- `frontend/`：Vue3 前端- `backend/`：Spring Boot 后端
+- `frontend/`：Vue3 前端- `backend/`：Spring Boot 后端
+- `frontend/`：Vue3 前端- `backend/`：Spring Boot 后端
+- `frontend/`：Vue3 前端
 ## 启动后端
 
 要求：JDK 17、Maven。
